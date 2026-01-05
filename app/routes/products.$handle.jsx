@@ -86,7 +86,7 @@ function loadDeferredData({context, params}) {
 export default function Product() {
   /** @type {LoaderReturnData} */
   const {product} = useLoaderData();
-
+  console.log('test', product);
   // Optimistically selects a variant with given available variant information
   const selectedVariant = useOptimisticVariant(
     product.selectedOrFirstAvailableVariant,
@@ -103,7 +103,7 @@ export default function Product() {
     selectedOrFirstAvailableVariant: selectedVariant,
   });
 
-  const {title, descriptionHtml} = product;
+  const {title} = product;
 
   return (
     <div className="product">
@@ -120,13 +120,7 @@ export default function Product() {
           selectedVariant={selectedVariant}
         />
         <br />
-        <br />
-        <p>
-          <strong>Description</strong>
-        </p>
-        <br />
-        <div dangerouslySetInnerHTML={{__html: descriptionHtml}} />
-        <br />
+        <ProductAccordions product={product} />
       </div>
       <Analytics.ProductView
         data={{
@@ -143,6 +137,107 @@ export default function Product() {
           ],
         }}
       />
+    </div>
+  );
+}
+
+function ProductAccordions({product}) {
+  const accordions = [
+    {
+      title: 'Materials',
+      content: product.materials?.value,
+      icon: '/icons/leather.png',
+    },
+    {
+      title: 'Shipping & Returns',
+      content: product.shipping_returns?.value,
+      icon: '/icons/truck.png',
+    },
+    {
+      title: 'Care Instructions',
+      content: product.care_instructions?.value,
+      icon: '/icons/heart.png',
+    },
+  ];
+
+  return (
+    <div className="product-accordions">
+      {product.descriptionHtml && (
+        <details className="accordion-item" open>
+          <summary className="accordion-header">
+            <span className="accordion-title">Description</span>
+            <span className="icon">↓</span>
+          </summary>
+          <div className="accordion-content">
+            <div
+              className="rte"
+              dangerouslySetInnerHTML={{__html: product.descriptionHtml}}
+            />
+          </div>
+        </details>
+      )}
+      {accordions.map((item, index) => {
+        if (!item.content) return null;
+
+        return (
+          <details key={index} className="accordion-item">
+            <summary className="accordion-header">
+              <img
+                src={item.icon}
+                alt=""
+                className="accordion-icon"
+                width="20"
+              />
+              <span className="accordion-title">{item.title}</span>
+              <span className="icon">↓</span>
+            </summary>
+            <div className="accordion-content">
+              <p style={{whiteSpace: 'pre-wrap'}}>{item.content}</p>
+            </div>
+          </details>
+        );
+      })}
+
+      <style jsx>{`
+        .product-accordions {
+          margin-top: 1rem;
+          border-top: 1px solid #eeeeee;
+        }
+        .accordion-item {
+          border-bottom: 1px solid #eeeeee;
+        }
+        .accordion-header {
+          list-style: none;
+          padding: 15px 0;
+          cursor: pointer;
+          display: flex;
+          justify-content: space-between;
+          font-weight: 600;
+          text-transform: uppercase;
+          font-size: 13px;
+          letter-spacing: 0.05em;
+        }
+        .accordion-header::-webkit-details-marker {
+          display: none;
+        }
+        .accordion-content {
+          padding-bottom: 20px;
+          line-height: 1.6;
+          color: #4a4a4a;
+          font-size: 14px;
+        }
+        .icon {
+          transition: transform 0.3s ease;
+          font-size: 12px;
+        }
+        .accordion-title {
+          flex-grow: 2;
+          padding: 1px 20px;
+        }
+        details[open] .icon {
+          transform: rotate(180deg);
+        }
+      `}</style>
     </div>
   );
 }
@@ -220,6 +315,15 @@ const PRODUCT_FRAGMENT = `#graphql
     seo {
       description
       title
+    }
+    materials: metafield(namespace: "custom", key: "materials") {
+      value
+    }
+    shipping_returns: metafield(namespace: "custom", key: "shipping_returns") {
+      value
+    }
+    care_instructions: metafield(namespace: "custom", key: "care_instructions") {
+      value
     }
   }
   ${PRODUCT_VARIANT_FRAGMENT}

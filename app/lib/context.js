@@ -43,6 +43,11 @@ export async function createHydrogenRouterContext(
       cache,
       waitUntil,
       session,
+      storefront: {
+        publicStorefrontToken: env.PUBLIC_STOREFRONT_API_TOKEN,
+        storeDomain: env.PUBLIC_STORE_DOMAIN,
+        storefrontId: env.PUBLIC_STOREFRONT_ID,
+      },
       // Or detect from URL path based on locale subpath, cookies, or any other strategy
       i18n: {language: 'EN', country: 'US'},
       cart: {
