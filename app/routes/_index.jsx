@@ -2,7 +2,7 @@ import {Await, useLoaderData, Link} from 'react-router';
 import {Suspense} from 'react';
 import {Image} from '@shopify/hydrogen';
 import {ProductItem} from '~/components/ProductItem';
-
+import {PopupNotification} from '~/components/PopupNotification';
 /**
  * @type {Route.MetaFunction}
  */
@@ -66,6 +66,7 @@ export default function Homepage() {
     <div className="home">
       <FeaturedCollection collection={data.featuredCollection} />
       <RecommendedProducts products={data.recommendedProducts} />
+      <PopupNotification />
     </div>
   );
 }
